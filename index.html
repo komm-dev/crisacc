@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crisa — Minecraft Client</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#080a0e;--surface:#0f1218;--card:#141920;--border:#1c2330;
+      --accent:#3b82f6;--accent2:#06b6d4;--text:#d4dce8;--muted:#4a5a6e;
+    }
+    html{scroll-behavior:smooth}
+
+    /* ── SCROLL REVEAL ANIMATIONS ── */
+    .reveal{
+      opacity:0;
+      transform:translateY(36px);
+      transition:opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1);
+      will-change:opacity,transform;
+    }
+    .reveal.in-view{opacity:1;transform:translateY(0)}
+    .reveal-stagger>*{
+      opacity:0;
+      transform:translateY(36px);
+      transition:opacity .7s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1);
+    }
+    .reveal-stagger.in-view>*{opacity:1;transform:translateY(0)}
+    .reveal-stagger.in-view>*:nth-child(1){transition-delay:.05s}
+    .reveal-stagger.in-view>*:nth-child(2){transition-delay:.12s}
+    .reveal-stagger.in-view>*:nth-child(3){transition-delay:.19s}
+    .reveal-stagger.in-view>*:nth-child(4){transition-delay:.26s}
+    .reveal-stagger.in-view>*:nth-child(5){transition-delay:.33s}
+    .reveal-stagger.in-view>*:nth-child(6){transition-delay:.4s}
+    @media (prefers-reduced-motion:reduce){
+      .reveal,.reveal-stagger>*{transition:none;opacity:1;transform:none}
+    }
+    body{background:var(--bg);color:var(--text);font-family:'Unbounded',sans-serif;font-size:16px;line-height:1.6;min-height:100vh}
+    .about-hero, .about-hero *{font-family:'Exo 2',sans-serif}
+    .emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+    /* NAV */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:200;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 48px;height:64px;
+      background:rgba(8,10,14,.88);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-left{display:flex;align-items:center;gap:18px}
+    .nav-logo{
+      font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;
+      color:#fff;text-decoration:none;letter-spacing:1px;
+    }
+    .nav-logo .accent{color:var(--accent)}
+    .nav-links{display:flex;gap:28px;list-style:none}
+    .nav-links a{
+      color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;
+      letter-spacing:.5px;text-transform:uppercase;transition:color .2s;
+    }
+    .nav-links a:hover{color:#fff}
+    .nav-right{display:flex;align-items:center;gap:26px}
+
+    /* LANG SWITCHER */
+    .lang-switcher{position:relative}
+    .lang-btn{
+      display:flex;align-items:center;gap:6px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--text);padding:7px 14px;border-radius:8px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      transition:border-color .2s,background .2s;
+      user-select:none;
+    }
+    .lang-btn:hover{border-color:var(--accent);background:rgba(59,130,246,.08)}
+    .lang-btn .flag{font-size:16px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+    .lang-btn .arrow{font-size:10px;color:var(--muted);transition:transform .2s}
+    .lang-btn.open .arrow{transform:rotate(180deg)}
+    .lang-dropdown{
+      position:absolute;top:calc(100% + 8px);right:0;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:10px;overflow:hidden;min-width:140px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:opacity .18s,transform .18s;
+      box-shadow:0 8px 32px rgba(0,0,0,.5);
+    }
+    .lang-dropdown.show{opacity:1;pointer-events:all;transform:translateY(0)}
+    .lang-option{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 16px;cursor:pointer;
+      font-size:13px;font-weight:500;
+      transition:background .15s;
+    }
+    .lang-option:hover{background:rgba(59,130,246,.12)}
+    .lang-option .flag{font-size:16px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+    .lang-option.active{color:var(--accent)}
+
+    .nav-cta{
+      display:inline-flex;align-items:center;gap:6px;
+      background:linear-gradient(135deg,#3b82f6,#6d4bf0);color:#fff;
+      border:none;padding:9px 20px;border-radius:8px;
+      font-weight:600;font-size:14px;cursor:pointer;
+      text-decoration:none;transition:opacity .2s;
+    }
+    .nav-cta:hover{opacity:.88}
+    .nav-divider{width:1px;height:22px;background:var(--border)}
+    .nav-text-link{
+      display:inline-flex;align-items:center;gap:6px;
+      color:var(--text);text-decoration:none;
+      font-size:14px;font-weight:500;
+      transition:color .2s;
+    }
+    .nav-text-link:hover{color:#fff}
+
+    /* ── ABOUT HERO (like screenshot) ── */
+    .about-hero{
+      min-height:100vh;
+      position:relative;
+      display:flex;align-items:center;
+      overflow:hidden;
+    }
+    /* Dark starfield background */
+    .about-hero::before{
+      content:'';position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 50%, rgba(30,50,120,.25) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 30%, rgba(6,182,212,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 30% at 20% 70%, rgba(59,130,246,.07) 0%, transparent 60%);
+    }
+    /* Animated particles */
+    .particles{position:absolute;inset:0;pointer-events:none}
+    .particle{
+      position:absolute;border-radius:50%;
+      background:rgba(6,182,212,.7);
+      animation:float linear infinite;
+    }
+    @keyframes float{
+      0%{transform:translateY(0) scale(1);opacity:.8}
+      50%{opacity:.4;transform:translateY(-20px) scale(.8)}
+      100%{transform:translateY(0) scale(1);opacity:.8}
+    }
+
+    /* 3D character canvas area */
+    .char-area{
+      position:absolute;right:0;top:0;bottom:0;
+      width:55%;
+      display:flex;align-items:center;justify-content:center;
+      pointer-events:none;
+    }
+    .char-svg-wrap{
+      position:relative;width:100%;height:100%;
+      display:flex;align-items:center;justify-content:center;
+    }
+
+    /* floating UI panels */
+    .ui-panel{
+      position:absolute;
+      background:rgba(15,20,35,.85);
+      border:1px solid rgba(59,130,246,.3);
+      border-radius:12px;padding:18px 22px;
+      backdrop-filter:blur(8px);
+      font-size:14px;color:var(--text);
+      box-shadow:0 4px 24px rgba(0,0,0,.5);
+      animation:panelfloat 4s ease-in-out infinite;
+      z-index:5;
+    }
+    @keyframes panelfloat{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    .ui-panel.p1{top:34%;left:16%;animation-delay:0s}
+    .ui-panel.p2{top:55%;left:4%;animation-delay:1.2s}
+    .ui-panel.p3{bottom:20%;right:11%;animation-delay:2s}
+    .ui-panel-title{font-weight:700;color:#fff;margin-bottom:8px;font-size:16px}
+    .ui-tag{
+      display:inline-block;background:var(--accent);color:#fff;
+      padding:7px 15px;border-radius:7px;font-size:13px;font-weight:600;margin:3px 4px 3px 0;
+      white-space:nowrap;
+    }
+    .ui-tag.alt{background:rgba(255,255,255,.12);color:var(--text)}
+    .ui-slider{
+      display:flex;align-items:center;gap:8px;margin-top:4px;
+      font-size:11px;color:var(--muted);
+    }
+    .ui-slider-bar{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+    .ui-slider-fill{height:100%;background:var(--accent);border-radius:2px}
+
+    /* Left text block */
+    .about-text{
+      position:relative;z-index:10;
+      padding:120px 0 80px 80px;
+      max-width:480px;
+    }
+    .about-eyebrow{
+      font-size:11px;font-weight:600;letter-spacing:2.5px;
+      text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+    }
+    .about-title{
+      font-family:'Exo 2',sans-serif;
+      font-size:clamp(52px,6vw,72px);font-weight:700;
+      line-height:1.05;color:#fff;margin-bottom:20px;
+    }
+    .about-desc{
+      font-size:20px;color:rgba(212,220,232,.7);
+      line-height:1.75;margin-bottom:36px;max-width:420px;
+    }
+    .about-buttons{display:flex;gap:14px;flex-wrap:wrap}
+    .btn-buy{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--accent);color:#fff;
+      padding:13px 28px;border-radius:8px;
+      font-weight:700;font-size:14px;text-decoration:none;
+      transition:opacity .2s,transform .15s;
+    }
+    .btn-buy:hover{opacity:.88;transform:translateY(-2px)}
+    .btn-more{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.15);
+      color:#fff;padding:13px 28px;border-radius:8px;
+      font-weight:600;font-size:14px;text-decoration:none;
+      transition:border-color .2s,background .2s,transform .15s;
+    }
+    .btn-more:hover{border-color:var(--accent);background:rgba(59,130,246,.1);transform:translateY(-2px)}
+
+    /* Minecraft character SVG */
+    .mc-char{
+      width:420px;height:620px;
+      filter:drop-shadow(0 0 40px rgba(59,130,246,.35)) drop-shadow(0 0 80px rgba(6,182,212,.15));
+      animation:charbob 3.5s ease-in-out infinite;
+    }
+    @keyframes charbob{
+      0%,100%{transform:translateY(0) rotate(-1deg)}
+      50%{transform:translateY(-16px) rotate(1deg)}
+    }
+
+    /* ── REST OF SECTIONS ── */
+    section.inner{padding:90px 24px}
+    .container{max-width:1100px;margin:0 auto}
+    .section-eye{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+    .section-title{font-family:'Unbounded',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.1;margin-bottom:14px}
+    .section-desc{color:var(--muted);max-width:500px}
+
+    #features{background:var(--surface)}
+    .adv-layout{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .adv-left{background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-start}
+    .adv-left-title{font-family:'Unbounded',sans-serif;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.15;color:#fff;margin-bottom:14px}
+    .adv-left-desc{font-size:14px;color:var(--muted);line-height:1.6}
+    .adv-grid{display:contents}
+    .adv-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;transition:border-color .25s,transform .2s}
+    .adv-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+    .adv-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .adv-card-icon{font-size:18px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+    .adv-card h3{font-size:15px;font-weight:700;color:#fff;margin:0}
+    .adv-card p{font-size:13.5px;color:var(--muted);line-height:1.65}
+    @media(max-width:900px){.adv-layout{grid-template-columns:1fr}.adv-grid{display:block}}
+
+    .steps{display:flex;flex-direction:column;gap:0;margin-top:52px}
+    .step{display:flex;gap:28px;padding:28px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+    .step:last-child{border-bottom:none}
+    .step-num{flex-shrink:0;width:44px;height:44px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;color:var(--accent)}
+    .step h3{font-size:16px;font-weight:600;margin-bottom:6px;color:#fff}
+    .step p{font-size:13.5px;color:var(--muted)}
+    .step code{display:inline-block;background:var(--card);border:1px solid var(--border);padding:3px 10px;border-radius:5px;font-size:12.5px;color:var(--accent);font-family:monospace;margin-top:8px}
+
+    .download-box{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;
+      padding:56px 40px;max-width:640px;margin:52px auto 0;
+      position:relative;overflow:hidden;
+    }
+    .download-box::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+    .download-version{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+    .download-box h2{font-family:'Unbounded',sans-serif;font-size:32px;font-weight:700;color:#fff;margin-bottom:10px}
+    .download-box p{color:var(--muted);font-size:14px;margin-bottom:32px}
+    .download-meta{display:flex;justify-content:center;gap:32px;margin-top:24px;flex-wrap:wrap}
+    .meta-item{font-size:12px;color:var(--muted)}
+    .meta-item span{color:var(--text);font-weight:600}
+
+    footer{background:var(--surface);border-top:1px solid var(--border);padding:40px 48px;}
+    .footer-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:32px}
+    .footer-stat{
+      flex:1 1 200px;display:flex;align-items:center;gap:14px;
+      background:var(--card);border:1px solid var(--border);border-radius:12px;
+      padding:18px 20px;
+    }
+    .footer-stat-icon{font-size:20px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+    .footer-stat-label{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
+    .footer-stat-num{font-size:13px;color:var(--muted)}
+    .footer-logo{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:10px;letter-spacing:2px}
+    .footer-logo .accent{color:var(--accent)}
+    footer p{font-size:13px;color:var(--muted)}
+
+    /* BUY PAGE MODAL */
+    /* ── AUTH MODAL ── */
+    .auth-overlay{
+      position:fixed;inset:0;z-index:500;
+      display:none;align-items:center;justify-content:center;
+      background:rgba(5,7,11,.7);backdrop-filter:blur(6px);
+      padding:24px;
+    }
+    .auth-overlay.active{display:flex}
+    .auth-card{
+      width:100%;max-width:420px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:16px;padding:32px 30px 28px;
+      box-shadow:0 24px 60px rgba(0,0,0,.5);
+      position:relative;
+      animation:authPop .25s cubic-bezier(.22,.61,.36,1);
+    }
+    @keyframes authPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    /* ── SUPPORT MODAL ── */
+    .support-card{
+      width:100%;max-width:300px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:16px;padding:26px 22px 22px;
+      box-shadow:0 24px 60px rgba(0,0,0,.5);
+      position:relative;text-align:center;
+      animation:authPop .25s cubic-bezier(.22,.61,.36,1);
+      font-family:'Exo 2',sans-serif;
+    }
+    .support-icon{
+      width:44px;height:44px;margin:0 auto 14px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;
+    }
+    .support-card .auth-title{font-size:18px;margin-bottom:10px}
+    .support-card p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 4px}
+    .support-card a{color:var(--accent2);text-decoration:none;font-weight:700}
+    .order-discord-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      background:#5865F2;color:#fff;text-decoration:none;
+      padding:10px 20px;border-radius:8px;font-weight:700;
+      font-size:13.5px;margin-top:10px;transition:opacity .2s;
+    }
+    .order-discord-btn:hover{opacity:.88}
+
+    /* ── ACCOUNT MODAL ── */
+    .account-card{
+      width:100%;max-width:680px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:16px;padding:34px 32px 28px;
+      box-shadow:0 24px 60px rgba(0,0,0,.5);
+      position:relative;
+      animation:authPop .25s cubic-bezier(.22,.61,.36,1);
+      font-family:'Exo 2',sans-serif;
+    }
+    .account-row{
+      display:flex;margin-bottom:10px;border-radius:8px;overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .account-label{
+      flex:0 0 200px;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      padding:13px 16px;font-size:13.5px;font-weight:700;color:#fff;
+      display:flex;align-items:center;gap:8px;
+    }
+    .account-value{
+      flex:1;background:rgba(255,255,255,.03);
+      padding:13px 16px;font-size:13.5px;color:var(--text);
+      display:flex;align-items:center;word-break:break-all;
+    }
+    .account-actions{
+      display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;
+    }
+    .account-actions button{
+      flex:1;min-width:150px;border:none;border-radius:8px;
+      padding:13px 0;font-size:13.5px;font-weight:700;cursor:pointer;
+      color:#fff;font-family:'Exo 2',sans-serif;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      transition:opacity .2s;
+    }
+    .account-actions button:hover{opacity:.88}
+    .account-actions .logout-btn{
+      flex:0 0 130px;background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+    }
+    @media(max-width:560px){
+      .account-row{flex-direction:column}
+      .account-label{flex:none}
+    }
+
+    .auth-close{
+      position:absolute;top:14px;right:16px;
+      background:none;border:none;color:var(--muted);
+      font-size:20px;cursor:pointer;line-height:1;
+      transition:color .2s;
+    }
+    .auth-close:hover{color:#fff}
+    .auth-title{
+      text-align:center;font-size:22px;font-weight:700;color:#fff;
+      margin-bottom:22px;
+    }
+    .auth-field{
+      width:100%;background:rgba(255,255,255,.05);
+      border:1px solid var(--border);border-radius:8px;
+      padding:13px 14px;color:var(--text);font-family:'Exo 2',sans-serif;
+      font-size:14px;margin-bottom:12px;outline:none;
+      transition:border-color .2s,background .2s;
+    }
+    .auth-field::placeholder{color:#6a7689}
+    .auth-field:focus{border-color:var(--accent);background:rgba(59,130,246,.06)}
+    .auth-row{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:16px;font-family:'Exo 2',sans-serif;font-size:13px;color:var(--text);
+    }
+    .auth-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;
+      color:var(--text);margin-bottom:16px;font-family:'Exo 2',sans-serif;}
+    .auth-check input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+    .auth-check a{color:var(--text);text-decoration:underline}
+    .auth-remember{display:flex;align-items:center;gap:8px}
+    .auth-remember input{accent-color:var(--accent);width:15px;height:15px}
+    .auth-link{color:var(--text);text-decoration:none;font-size:13px}
+    .auth-link:hover{color:#fff}
+    .auth-captcha{
+      display:flex;align-items:center;justify-content:space-between;
+      background:rgba(255,255,255,.04);border:1px solid var(--border);
+      border-radius:8px;padding:14px 16px;margin-bottom:16px;
+      font-family:'Exo 2',sans-serif;font-size:14px;
+    }
+    .auth-captcha-left{display:flex;align-items:center;gap:10px}
+    .auth-captcha input{accent-color:var(--accent);width:18px;height:18px}
+    .auth-captcha-sub{font-size:10px;color:var(--muted);text-align:right;margin-top:2px}
+    .auth-captcha-box{
+      background:rgba(255,255,255,.04);border:1px solid var(--border);
+      border-radius:8px;padding:14px 16px;margin-bottom:16px;
+    }
+    .captcha-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .captcha-row canvas{
+      border-radius:6px;background:#1a2030;cursor:pointer;flex:none;
+    }
+    .captcha-refresh{
+      width:36px;height:36px;border-radius:6px;border:1px solid var(--border);
+      background:rgba(255,255,255,.06);color:var(--text);font-size:16px;
+      cursor:pointer;flex:none;transition:background .2s,transform .2s;
+    }
+    .captcha-refresh:hover{background:rgba(59,130,246,.15);transform:rotate(60deg)}
+    .captcha-input{margin-bottom:0 !important}
+    .auth-msg{
+      font-family:'Exo 2',sans-serif;font-size:13px;border-radius:8px;
+      padding:10px 14px;margin-bottom:14px;display:none;
+    }
+    .auth-msg.show{display:block}
+    .auth-msg.error{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+    .auth-msg.success{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+    .auth-submit{
+      width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);color:#fff;
+      border:none;border-radius:8px;padding:13px;
+      font-family:'Exo 2',sans-serif;font-weight:600;font-size:15px;cursor:pointer;
+      transition:opacity .2s;margin-bottom:16px;
+    }
+    .auth-submit:hover{opacity:.9}
+    .auth-divider{
+      display:flex;align-items:center;gap:12px;color:var(--muted);
+      font-size:12px;font-family:'Exo 2',sans-serif;margin-bottom:16px;
+    }
+    .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .auth-google{
+      width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+      background:#fff;color:#1f2430;border:none;border-radius:8px;
+      padding:12px;font-family:'Exo 2',sans-serif;font-weight:600;font-size:14px;
+      cursor:pointer;transition:opacity .2s;margin-bottom:18px;
+    }
+    .auth-google:hover{opacity:.9}
+    .auth-google svg{width:18px;height:18px}
+    .auth-switch{text-align:center;font-family:'Exo 2',sans-serif;font-size:14px}
+    .auth-switch a{color:var(--text);text-decoration:none;font-weight:600;cursor:pointer}
+    .auth-switch a:hover{color:#fff}
+    .auth-screen{display:none}
+    .auth-screen.active{display:block}
+
+    .buy-overlay{
+      position:fixed;inset:0;z-index:500;
+      background:rgba(0,0,0,.92);
+      display:none;overflow-y:auto;
+    }
+    .buy-overlay.active{display:block}
+    .buy-page{
+      max-width:960px;margin:0 auto;padding:80px 24px 60px;
+      min-height:100vh;
+    }
+    .buy-header{
+      display:flex;align-items:center;gap:20px;margin-bottom:48px;
+    }
+    .buy-back{
+      background:rgba(255,255,255,.08);border:1px solid var(--border);
+      color:#fff;padding:8px 18px;border-radius:8px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      transition:background .2s;text-decoration:none;
+    }
+    .buy-back:hover{background:rgba(255,255,255,.15)}
+    .buy-title{font-family:'Unbounded',sans-serif;font-size:36px;font-weight:700;color:#fff}
+    .buy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+    .buy-card{
+      background:var(--card);border:1px solid var(--border);border-radius:14px;
+      overflow:hidden;transition:border-color .25s,transform .2s;
+    }
+    .buy-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+    .buy-card-img{
+      height:160px;background:linear-gradient(135deg,#0f1a2e,#1e3a8a);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;
+      color:rgba(255,255,255,.9);letter-spacing:1px;
+      border-bottom:1px solid var(--border);
+    }
+    .buy-card-body{padding:20px}
+    .buy-card-name{font-weight:700;font-size:15px;color:#fff;margin-bottom:6px}
+    .buy-card-price{font-size:14px;color:var(--muted);margin-bottom:16px}
+    .buy-card-price strong{color:var(--accent)}
+    .buy-btn{
+      display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+      background:var(--accent);color:#fff;border:none;
+      padding:11px;border-radius:8px;font-weight:700;font-size:13px;
+      cursor:pointer;transition:opacity .2s;text-decoration:none;
+    }
+    .buy-btn:hover{opacity:.85}
+    /* BUY PAGE FOOTER */
+    .buy-footer{
+      margin-top:64px;border-top:1px solid var(--border);
+      padding-top:40px;
+    }
+
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+    @media(max-width:768px){
+      nav{padding:0 20px}
+      .nav-links{display:none}
+      .about-text{padding:120px 24px 60px;max-width:100%}
+      .char-area{display:none}
+      .about-hero{min-height:auto}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <a href="#" class="nav-logo">CRISA</a>
+    <div class="nav-divider"></div>
+    <!-- Language Switcher -->
+    <div class="lang-switcher" id="langSwitcher">
+      <div class="lang-btn" id="langBtn" onclick="toggleLang()">
+        <span class="fi fi-ru" id="currentFlag"></span>
+        <span id="currentLang">Русский</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('ru')">
+          <span class="fi fi-ru"></span> Русский
+        </div>
+        <div class="lang-option" onclick="setLang('en')">
+          <span class="fi fi-us"></span> English
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-text-link" onclick="openSupport();return false;">🛟 <span data-i="nav_support">Поддержка</span></a>
+    <a href="#" onclick="openBuyPage();return false;" class="nav-text-link">🔒 <span data-i="nav_install">Купить</span></a>
+    <span id="navAuthSlot"><a href="#" class="nav-cta" onclick="openAuth('login');return false;">➜] <span data-i="nav_auth">Авторизация</span></a></span>
+  </div>
+</nav>
+
+<!-- ABOUT HERO -->
+<section class="about-hero" id="about">
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Left text -->
+  <div class="about-text reveal">
+    <div class="about-eyebrow" data-i="hero_eyebrow">🟢 Undetected · Обновлено сегодня</div>
+    <h1 class="about-title" data-i="hero_title">О нас</h1>
+    <p class="about-desc" data-i="hero_desc">Мы предоставляем вам лучший клиент для комфортной игры, который даст вам наилучшие впечатления от игры.</p>
+    <div class="about-buttons" style="display:none">
+      <a href="#" onclick="openBuyPage();return false;" class="btn-buy" data-i="hero_buy">🛒 Купить</a>
+      <a href="#features" class="btn-more" data-i="hero_more">Подробнее →</a>
+    </div>
+    <div style="margin-top:18px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);">
+      <span style="color:#5865F2;font-size:16px;">💬</span>
+      <span data-i="discord_purchase_text">Покупка производится через Discord:</span>
+      <a href="https://discord.com/users/0khp" target="_blank" style="color:var(--accent);font-weight:700;text-decoration:none;">0khp</a>
+    </div>
+  </div>
+
+  <!-- Right: 3D character + floating panels -->
+  <div class="char-area">
+    <div class="char-svg-wrap">
+
+      <!-- SVG Minecraft character -->
+      <svg class="mc-char" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e40af"/>
+            <stop offset="50%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+          <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e3a8a"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c4a882"/>
+            <stop offset="100%" stop-color="#a08060"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Shadow on ground -->
+        <ellipse cx="100" cy="295" rx="44" ry="6" fill="rgba(0,0,0,.4)"/>
+
+        <!-- LEGS -->
+        <!-- Left leg -->
+        <rect x="72" y="210" width="26" height="70" rx="3" fill="url(#bodyGrad)" opacity=".9"/>
+        <rect x="72" y="210" width="13" height="70" rx="3" fill="rgba(0,0,0,.2)"/>
+        <rect x="68" y="272" width="30" height="10" rx="3" fill="#1e3a8a"/><!-- boot -->
+        <!-- Right leg -->
+        <rect x="102" y="210" width="26" height="70" rx="3" fill="url(#bodyGrad)" opacity=".85"/>
+        <rect x="98" y="272" width="30" height="10" rx="3" fill="#1e3a8a"/>
+
+        <!-- BODY -->
+        <rect x="60" y="130" width="80" height="84" rx="4" fill="url(#bodyGrad)"/>
+        <!-- Chest detail -->
+        <rect x="68" y="140" width="64" height="40" rx="3" fill="rgba(255,255,255,.07)"/>
+        <rect x="60" y="130" width="40" height="84" rx="4" fill="rgba(0,0,0,.15)"/>
+        <!-- Glowing chest accent -->
+        <rect x="82" y="150" width="36" height="20" rx="4" fill="rgba(6,182,212,.2)" filter="url(#glow)"/>
+        <rect x="88" y="155" width="24" height="10" rx="3" fill="rgba(6,182,212,.6)" filter="url(#glow)"/>
+
+        <!-- LEFT ARM -->
+        <rect x="28" y="132" width="28" height="72" rx="4" fill="url(#skinGrad)" transform="rotate(-8 42 168)"/>
+        <rect x="28" y="132" width="14" height="72" rx="4" fill="rgba(0,0,0,.18)" transform="rotate(-8 42 168)"/>
+
+        <!-- RIGHT ARM (slightly raised / glowing weapon) -->
+        <rect x="144" y="128" width="28" height="72" rx="4" fill="url(#skinGrad)" transform="rotate(12 158 164)"/>
+        <!-- Weapon / tool in right hand -->
+        <rect x="162" y="88" width="8" height="60" rx="3" fill="#93c5fd" filter="url(#glow2)" transform="rotate(12 166 118)"/>
+        <rect x="158" y="82" width="16" height="12" rx="3" fill="#bfdbfe" filter="url(#glow2)" transform="rotate(12 166 88)"/>
+
+        <!-- HEAD -->
+        <rect x="56" y="50" width="88" height="84" rx="6" fill="url(#headGrad)"/>
+        <!-- Face skin -->
+        <rect x="64" y="60" width="72" height="60" rx="4" fill="url(#skinGrad)"/>
+        <!-- Eyes -->
+        <rect x="74" y="76" width="18" height="14" rx="3" fill="#1e3a8a"/>
+        <rect x="108" y="76" width="18" height="14" rx="3" fill="#1e3a8a"/>
+        <!-- Eye glow -->
+        <rect x="76" y="78" width="14" height="10" rx="2" fill="#60a5fa" filter="url(#glow)"/>
+        <rect x="110" y="78" width="14" height="10" rx="2" fill="#60a5fa" filter="url(#glow)"/>
+        <!-- Pupils -->
+        <rect x="80" y="80" width="7" height="6" rx="1" fill="#fff"/>
+        <rect x="114" y="80" width="7" height="6" rx="1" fill="#fff"/>
+        <!-- Mouth -->
+        <rect x="82" y="100" width="36" height="6" rx="3" fill="rgba(0,0,0,.3)"/>
+        <!-- Helmet / hat brim -->
+        <rect x="50" y="44" width="100" height="16" rx="5" fill="#1e40af" opacity=".9"/>
+        <rect x="54" y="44" width="92" height="8" rx="4" fill="#2563eb"/>
+        <!-- Helmet top -->
+        <rect x="60" y="28" width="80" height="24" rx="5" fill="#1e3a8a"/>
+        <!-- Helmet glow stripe -->
+        <rect x="60" y="40" width="80" height="4" rx="2" fill="rgba(96,165,250,.5)" filter="url(#glow)"/>
+
+        <!-- Aura/glow around body -->
+        <rect x="55" y="45" width="90" height="240" rx="8" fill="rgba(59,130,246,.04)" filter="url(#glow2)"/>
+      </svg>
+
+      <!-- Floating UI panels -->
+      <div class="ui-panel p1">
+        <div class="ui-panel-title">Air Place</div>
+        <div style="font-size:12px;color:var(--muted)"><span data-i="ui_distance">Дистанция</span>&nbsp; <b style="color:#fff">4.5</b></div>
+      </div>
+
+      <div class="ui-panel p2" style="max-width:230px">
+        <div class="ui-panel-title">Ambience</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px" data-i="ui_sky">Небо</div>
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <span class="ui-tag" style="margin:0" data-i="ui_keep">Не менять</span>
+          <span class="ui-tag alt" style="margin:0" data-i="ui_type1">Тип 1</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <span class="ui-tag alt" style="margin:0" data-i="ui_type2">Тип 2</span>
+          <span class="ui-tag alt" style="margin:0" data-i="ui_type3">Тип 3</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <span class="ui-tag alt" style="margin:0" data-i="ui_type4">Тип 4</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <span class="ui-tag alt" style="margin:0" data-i="ui_morning">Утро</span>
+          <span class="ui-tag alt" style="margin:0" data-i="ui_day">День</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <span class="ui-tag alt" style="margin:0" data-i="ui_evening">Вечер</span>
+          <span class="ui-tag" style="margin:0" data-i="ui_night">Ночь</span>
+        </div>
+      </div>
+
+      <div class="ui-panel p3">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px"><span data-i="ui_selected">Выбрано:</span> <b style="color:#fff">4 <span data-i="ui_of5">из 5</span></b></div>
+        <div style="margin-bottom:8px">
+          <span class="ui-tag" data-i="ui_any">Любое</span>
+          <span class="ui-tag alt" data-i="ui_only">Только</span>
+          <span class="ui-tag alt" data-i="ui_none">Нет</span>
+        </div>
+        <div>
+          <span class="ui-tag alt" data-i="ui_health">Здоровье</span>
+          <span class="ui-tag alt" data-i="ui_armor">Броня</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES / ADVANTAGES -->
+<section class="inner" id="features">
+  <div class="container">
+    <div class="adv-layout">
+      <!-- Left: title + desc -->
+      <div class="adv-left reveal">
+        <h2 class="adv-left-title" data-i="feat_title">Наши преимущества</h2>
+        <p class="adv-left-desc" data-i="feat_desc">Мы кратко изложили вам то, что вы гарантированно получите после покупки нашего клиента.</p>
+      </div>
+      <!-- Right: 2×3 grid -->
+      <div class="adv-grid reveal-stagger">
+        <div class="adv-card">
+          <div class="adv-card-head"><span class="adv-card-icon">👁️</span><h3 data-i="f1t">Красивый внешний вид</h3></div>
+          <p data-i="f1">В нашем клиенте присутствует большое количество визуальных функций, которые сделают вашу игру более красочной. А так же вы можете настроить оформление клиента под себя, сделав его по настоящему красивым.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-card-head"><span class="adv-card-icon">🎛️</span><h3 data-i="f2t">Настраиваемость</h3></div>
+          <p data-i="f2">В нашем клиенте вы можете настроить практически любую функцию под себя, а так же использовать конфигурации других пользователей. Благодаря этому вы сможете использовать наш клиент на максимуме его возможностей.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-card-head"><span class="adv-card-icon">⚙️</span><h3 data-i="f3t">Оптимизация</h3></div>
+          <p data-i="f3">Мы постоянно улучшаем оптимизацию нашего клиента и самой игры. Благодаря этому вы сможете запустить наш клиент даже на слабых компьютерах.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-card-head"><span class="adv-card-icon">🔄</span><h3 data-i="f4t">Частые обновления</h3></div>
+          <p data-i="f4">Мы регулярно обновляем функционал в нашем клиенте, добавляя новые функции, а так же совершенствуя уже существующие. Благодаря этому наш клиент имеет преимущества под все существующие сервера.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-card-head"><span class="adv-card-icon">👤</span><h3 data-i="f5t">Лучшая поддержка</h3></div>
+          <p data-i="f5">У нас самая лучшая поддержка, которая разбирается в своём деле и сможет помочь вам по любому вопросу связанному с нашим клиетом.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="inner" id="install" style="background:var(--bg)">
+  <div class="container">
+    <div class="section-eye reveal" data-i="inst_eye">Установка</div>
+    <h2 class="section-title reveal" data-i="inst_title">Запустить за 3 шага</h2>
+    <p class="section-desc reveal" data-i="inst_desc">Простая установка без лишних программ. Подходит для любой версии Windows.</p>
+    <div class="steps reveal-stagger">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3 data-i="s1t">Скачай Loader</h3>
+          <p data-i="s1d">Скачай наш официальный Loader, нажав кнопку «Скачать».</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3 data-i="s2t">Войди в свой аккаунт</h3>
+          <p data-i="s2d">Авторизуйся в своём аккаунте внутри Loader.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3 data-i="s3t">Выбери версию и запускай игру</h3>
+          <p data-i="s3d">Выбери нужную версию клиента и нажми «Играть».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="max-width:1100px;margin:0 auto" class="reveal">
+    <div class="footer-logo">C<span class="accent">R</span>ISA</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;margin-top:32px;text-align:left">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:12px" data-i="buy_nav_label">Навигация</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="#about" style="color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''" data-i="buy_nav_home">Главная</a>
+          <a href="#" onclick="openBuyPage();return false;" style="color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''" data-i="nav_install">Купить</a>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;color:var(--muted)" data-i="buy_contact_email">Почта для связи: <a href="mailto:abundant999uu@gmail.com" style="color:var(--text);text-decoration:none">abundant999uu@gmail.com</a></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i="buy_contact_hours">(ПН-ПТ 10:00–18:00 МСК)</div>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)" data-i="buy_contact_discord">Discord: <a href="https://discord.com/users/0khp" target="_blank" style="color:#5865F2;font-weight:700;text-decoration:none">0khp</a></div>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)" data-i="footer_telegram">Telegram: <a href="https://t.me/crisaclient" target="_blank" style="color:#29b6f6;font-weight:700;text-decoration:none">@crisaclient</a></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:12px" data-i="buy_nav_label">Навигация</div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_privacy">Политика конфиденциальности</a>
+          <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_terms">Пользовательское соглашение (Оферта)</a>
+          <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_rules">Правила пользования</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-stats">
+      <div class="footer-stat"><span class="footer-stat-icon">👥</span><div><div class="footer-stat-label" data-i="footer_users">Пользователей</div><div class="footer-stat-num">3 678</div></div></div>
+      <div class="footer-stat"><span class="footer-stat-icon">▶️</span><div><div class="footer-stat-label" data-i="footer_launches">Запусков клиента</div><div class="footer-stat-num">79 324</div></div></div>
+      <div class="footer-stat"><span class="footer-stat-icon">🔄</span><div><div class="footer-stat-label" data-i="footer_updates">Обновлений вышло</div><div class="footer-stat-num">5</div></div></div>
+      <div class="footer-stat"><span class="footer-stat-icon">📅</span><div><div class="footer-stat-label" data-i="footer_days">Дней с открытия</div><div class="footer-stat-num">15</div></div></div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin-top:32px;padding-top:20px;text-align:center">
+      <p style="font-size:13px;color:var(--muted)" data-i="buy_copyright">Copyright © CRISA 2026</p>
+    </div>
+  </div>
+</footer>
+
+<!-- BUY PAGE OVERLAY -->
+<div class="buy-overlay" id="buyOverlay">
+  <div class="buy-page">
+    <div class="buy-header">
+      <a class="buy-back" onclick="closeBuyPage();return false;" href="#" data-i="buy_back">← Назад</a>
+      <div class="buy-title" data-i="buy_title">Купить</div>
+    </div>
+    <div class="buy-grid">
+      <div class="buy-card">
+        <div class="buy-card-img" data-i="buy_c1_img">1.16.5<br>Клиент</div>
+        <div class="buy-card-body">
+          <div class="buy-card-name" data-i="buy_c1_name">Клиент 1.16.5</div>
+          <div class="buy-card-price" data-i="buy_c1_price">Цена от: <strong>359 ₽</strong></div>
+          <a href="#" onclick="openOrderInfo();return false;" class="buy-btn" data-i="buy_pay">🛒 Оплатить</a>
+        </div>
+      </div>
+      <div class="buy-card">
+        <div class="buy-card-img" data-i="buy_c2_img">Сброс HWID</div>
+        <div class="buy-card-body">
+          <div class="buy-card-name" data-i="buy_c2_name">Сброс HWID</div>
+          <div class="buy-card-price" data-i="buy_c2_price">Цена: <strong>359 ₽</strong></div>
+          <a href="#" onclick="openOrderInfo();return false;" class="buy-btn" data-i="buy_pay">🛒 Оплатить</a>
+        </div>
+      </div>
+      <div class="buy-card">
+        <div class="buy-card-img" style="font-size:18px;" data-i="buy_c3_img">БАЗОВЫЙ<br>НАБОР</div>
+        <div class="buy-card-body">
+          <div class="buy-card-name" data-i="buy_c3_name">Базовый набор</div>
+          <div class="buy-card-price" data-i="buy_c3_price">Цена: <strong>759 ₽</strong></div>
+          <a href="#" onclick="openOrderInfo();return false;" class="buy-btn" data-i="buy_pay">🛒 Оплатить</a>
+        </div>
+      </div>
+      <div class="buy-card">
+        <div class="buy-card-img" style="font-size:18px;" data-i="buy_c4_img">ЭЛИТНЫЙ<br>НАБОР</div>
+        <div class="buy-card-body">
+          <div class="buy-card-name" data-i="buy_c4_name">Элитный набор</div>
+          <div class="buy-card-price" data-i="buy_c4_price">Цена: <strong>1239 ₽</strong></div>
+          <a href="#" onclick="openOrderInfo();return false;" class="buy-btn" data-i="buy_pay">🛒 Оплатить</a>
+        </div>
+      </div>
+    </div>
+    <!-- Buy Page Footer -->
+    <div class="buy-footer">
+      <div style="max-width:960px;margin:0 auto">
+        <div class="footer-logo" style="text-align:center">C<span class="accent">R</span>ISA</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;margin-top:32px;text-align:left">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:12px" data-i="buy_nav_label">Навигация</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a href="#" onclick="closeBuyPage();return false;" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_nav_home">Главная</a>
+              <a href="#" onclick="return false;" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="nav_install">Купить</a>
+            </div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:13px;color:var(--muted)" data-i="buy_contact_email">Почта для связи: <a href="mailto:abundant999uu@gmail.com" style="color:var(--text);text-decoration:none">abundant999uu@gmail.com</a></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i="buy_contact_hours">(ПН-ПТ 10:00–18:00 МСК)</div>
+            <div style="margin-top:10px;font-size:13px;color:var(--muted)" data-i="buy_contact_discord">Discord: <a href="https://discord.com/users/0khp" target="_blank" style="color:#5865F2;font-weight:700;text-decoration:none">0khp</a></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:12px" data-i="buy_nav_label">Навигация</div>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_privacy">Политика конфиденциальности</a>
+              <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_terms">Пользовательское соглашение (Оферта)</a>
+              <a href="#" style="color:var(--muted);text-decoration:none;font-size:13px" data-i="buy_rules">Правила пользования</a>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:32px;padding-top:20px;text-align:center">
+          <p style="font-size:13px;color:var(--muted)" data-i="buy_copyright">Copyright © CRISA 2026</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openBuyPage(){
+  document.getElementById('buyOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeBuyPage(){
+  document.getElementById('buyOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+</script>
+
+<!-- AUTH MODAL -->
+<div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
+  <div class="auth-card">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+
+    <!-- LOGIN -->
+    <div class="auth-screen active" id="authLogin">
+      <div class="auth-title" data-i="auth_login_title">Авторизация</div>
+      <input type="text" class="auth-field" data-i-ph="auth_login_field" placeholder="Введите логин или e-mail"/>
+      <input type="password" class="auth-field" data-i-ph="auth_pass_field" placeholder="Введите пароль"/>
+      <div class="auth-row">
+        <label class="auth-remember">
+          <input type="checkbox"/> <span data-i="auth_remember">Запомнить меня</span>
+        </label>
+        <a href="#" class="auth-link" data-i="auth_forgot">Забыли пароль?</a>
+      </div>
+      <div class="auth-msg" id="authMsgLogin"></div>
+      <div class="auth-captcha-box" id="captchaBoxLogin">
+        <div class="captcha-row">
+          <canvas id="captchaCanvasLogin" width="160" height="50"></canvas>
+          <button type="button" class="captcha-refresh" onclick="refreshCaptcha('Login')" title="Refresh">↻</button>
+        </div>
+        <input type="text" class="auth-field captcha-input" id="captchaInputLogin" data-i-ph="captcha_placeholder" placeholder="Введите код с картинки"/>
+      </div>
+      <button class="auth-submit" onclick="doAuth('login')">➜] <span data-i="auth_login_btn">Войти</span></button>
+      <div class="auth-divider" data-i="auth_or">или</div>
+      <button class="auth-google" onclick="googleAuth()">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 7 29.5 5 24 5c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.5c-2 1.5-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.5l6.5 5.5C40.9 36.3 44 30.6 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        <span data-i="auth_google">Войти через Google</span>
+      </button>
+      <div class="auth-switch">
+        <span data-i="auth_no_account">Ещё нет аккаунта?</span> <a onclick="openAuth('register')" data-i="auth_register_link">Регистрация</a>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-screen" id="authRegister">
+      <div class="auth-title" data-i="auth_register_title">Регистрация</div>
+      <input type="text" class="auth-field" data-i-ph="auth_login_create" placeholder="Придумайте логин"/>
+      <input type="password" class="auth-field" data-i-ph="auth_pass_create" placeholder="Придумайте пароль"/>
+      <input type="password" class="auth-field" data-i-ph="auth_pass_repeat" placeholder="Повторите пароль"/>
+      <input type="email" class="auth-field" data-i-ph="auth_email" placeholder="Введите E-mail"/>
+      <label class="auth-check">
+        <input type="checkbox" checked/>
+        <span data-i="auth_agree">Я полностью ознакомлен и принимаю пользовательское соглашение, а также даю свое согласие на обработку персональных данных и политику конфиденциальности.</span>
+      </label>
+      <div class="auth-msg" id="authMsgRegister"></div>
+      <div class="auth-captcha-box" id="captchaBoxRegister">
+        <div class="captcha-row">
+          <canvas id="captchaCanvasRegister" width="160" height="50"></canvas>
+          <button type="button" class="captcha-refresh" onclick="refreshCaptcha('Register')" title="Refresh">↻</button>
+        </div>
+        <input type="text" class="auth-field captcha-input" id="captchaInputRegister" data-i-ph="captcha_placeholder" placeholder="Введите код с картинки"/>
+      </div>
+      <button class="auth-submit" onclick="doAuth('register')">➜] <span data-i="auth_register_btn">Зарегистрироваться</span></button>
+      <div class="auth-divider" data-i="auth_or">или</div>
+      <button class="auth-google" onclick="googleAuth()">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 7 29.5 5 24 5c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.5c-2 1.5-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.5l6.5 5.5C40.9 36.3 44 30.6 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        <span data-i="auth_google">Войти через Google</span>
+      </button>
+      <div class="auth-switch">
+        <span data-i="auth_have_account">Уже есть аккаунт?</span> <a onclick="openAuth('login')" data-i="auth_login_link">Авторизация</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT MODAL -->
+<div class="auth-overlay" id="supportOverlay" onclick="if(event.target===this)closeSupport()">
+  <div class="support-card">
+    <button class="auth-close" onclick="closeSupport()">✕</button>
+    <div class="support-icon">🛟</div>
+    <div class="auth-title" data-i="support_title">Поддержка</div>
+    <p data-i="support_text">Если вы нашли ошибку, свяжитесь с нами, написав на почту:</p>
+    <p><a href="mailto:abundant999uu@gmail.com">abundant999uu@gmail.com</a></p>
+  </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="auth-overlay" id="accountOverlay" onclick="if(event.target===this)closeAccount()">
+  <div class="account-card">
+    <button class="auth-close" onclick="closeAccount()">✕</button>
+    <div class="auth-title">Личный кабинет</div>
+
+    <div class="account-row"><div class="account-label">📡 UID</div><div class="account-value" id="accUid">—</div></div>
+    <div class="account-row"><div class="account-label">🏷️ Логин</div><div class="account-value" id="accLogin">—</div></div>
+    <div class="account-row"><div class="account-label">🔧 Группа</div><div class="account-value" id="accGroup">—</div></div>
+    <div class="account-row"><div class="account-label">📅 Дата регистрации</div><div class="account-value" id="accReg">—</div></div>
+    <div class="account-row"><div class="account-label">📅 Последний вход</div><div class="account-value" id="accLast">—</div></div>
+    <div class="account-row"><div class="account-label">✉️ E-mail</div><div class="account-value" id="accEmail">—</div></div>
+
+    <div class="account-actions">
+      <button onclick="changePassword()">✏️ Сменить пароль</button>
+      <button onclick="alert('Скачивание лаунчера скоро будет доступно.')">⬇️ Скачать лаунчер</button>
+      <button onclick="alert('У вас пока нет промокодов.')">🎁 Мои промокоды</button>
+      <button onclick="alert('У вас пока нет покупок.')">🔒 Купленные товары</button>
+      <button class="logout-btn" onclick="logoutUser();closeAccount();">↪️ Выйти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER INFO MODAL -->
+<div class="auth-overlay" id="orderOverlay" onclick="if(event.target===this)closeOrderInfo()">
+  <div class="support-card">
+    <button class="auth-close" onclick="closeOrderInfo()">✕</button>
+    <div class="support-icon">🛒</div>
+    <div class="auth-title" data-i="order_title">Заказ</div>
+    <p data-i="order_text">Чтобы сделать предзаказ или заказ, напишите в личные сообщения в Discord:</p>
+    <a href="https://discord.com/users/0khp" target="_blank" class="order-discord-btn">💬 0khp</a>
+  </div>
+</div>
+
+<script>
+function openOrderInfo(){
+  document.getElementById('orderOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeOrderInfo(){
+  document.getElementById('orderOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+</script>
+
+<script>
+function openSupport(){
+  document.getElementById('supportOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeSupport(){
+  document.getElementById('supportOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function openAccount(){
+  const session=getSession();
+  if(!session) return;
+  const users=getUsers();
+  const user=users[session.login.toLowerCase()]||{};
+  document.getElementById('accUid').textContent=user.uid||'—';
+  document.getElementById('accLogin').textContent=user.login||session.login;
+  document.getElementById('accGroup').textContent=user.group||'Пользователь';
+  document.getElementById('accReg').textContent=user.regDate||'—';
+  document.getElementById('accLast').textContent=user.lastLogin||'—';
+  document.getElementById('accEmail').textContent=user.email||session.email||'—';
+  document.getElementById('accountOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeAccount(){
+  document.getElementById('accountOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function changePassword(){
+  const session=getSession();
+  if(!session) return;
+  const oldPass=prompt('Введите текущий пароль:');
+  if(oldPass===null) return;
+  const users=getUsers();
+  const key=session.login.toLowerCase();
+  const user=users[key];
+  if(!user || user.passHash!==hashPass(oldPass)){ alert('Неверный текущий пароль.'); return; }
+  const newPass=prompt('Придумайте новый пароль:');
+  if(newPass===null) return;
+  if(!newPass || newPass.length<4){ alert('Пароль слишком короткий (минимум 4 символа).'); return; }
+  const newPass2=prompt('Повторите новый пароль:');
+  if(newPass2===null) return;
+  if(newPass!==newPass2){ alert('Пароли не совпадают.'); return; }
+  user.passHash=hashPass(newPass);
+  users[key]=user;
+  saveUsers(users);
+  alert('Пароль успешно изменён.');
+}
+</script>
+
+<script>
+/* ───────── CAPTCHA ───────── */
+const captchaState={Login:'',Register:''};
+const CAPTCHA_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function genCaptchaText(len){
+  let s='';
+  for(let i=0;i<len;i++) s+=CAPTCHA_CHARS[Math.floor(Math.random()*CAPTCHA_CHARS.length)];
+  return s;
+}
+
+function drawCaptcha(canvasId,text){
+  const c=document.getElementById(canvasId);
+  if(!c) return;
+  const ctx=c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  // background
+  const grad=ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,'#1a2030');
+  grad.addColorStop(1,'#10141c');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,w,h);
+  // noise lines
+  for(let i=0;i<6;i++){
+    ctx.strokeStyle=`rgba(${59+Math.random()*80},${130+Math.random()*60},${246*Math.random()},.35)`;
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(Math.random()*w,Math.random()*h);
+    ctx.lineTo(Math.random()*w,Math.random()*h);
+    ctx.stroke();
+  }
+  // dots
+  for(let i=0;i<40;i++){
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()*.15})`;
+    ctx.beginPath();
+    ctx.arc(Math.random()*w,Math.random()*h,Math.random()*1.4,0,Math.PI*2);
+    ctx.fill();
+  }
+  // text, each char rotated/offset
+  const charW=w/(text.length+1);
+  for(let i=0;i<text.length;i++){
+    ctx.save();
+    const x=charW*(i+0.8)+ (Math.random()*6-3);
+    const y=h/2 + (Math.random()*10-5);
+    ctx.translate(x,y);
+    ctx.rotate((Math.random()*0.5-0.25));
+    ctx.font='bold 26px Unbounded, sans-serif';
+    ctx.fillStyle=`hsl(${200+Math.random()*60},80%,${65+Math.random()*15}%)`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(text[i],0,0);
+    ctx.restore();
+  }
+}
+
+function refreshCaptcha(which){
+  const text=genCaptchaText(5);
+  captchaState[which]=text;
+  drawCaptcha('captchaCanvas'+which,text);
+  const input=document.getElementById('captchaInput'+which);
+  if(input) input.value='';
+}
+
+function verifyCaptcha(which){
+  const input=document.getElementById('captchaInput'+which);
+  const val=(input?input.value:'').trim().toUpperCase();
+  const ok = val.length>0 && val===captchaState[which];
+  if(!ok) refreshCaptcha(which); // rotate captcha on failure
+  return ok;
+}
+
+/* ───────── ACCOUNT SYSTEM (client-side demo, localStorage) ───────── */
+function hashPass(pw){
+  // simple non-cryptographic hash, fine for client-side demo only
+  let h=0;
+  for(let i=0;i<pw.length;i++){h=(h*31+pw.charCodeAt(i))|0;}
+  return 'h'+Math.abs(h)+'_'+pw.length;
+}
+function getUsers(){
+  try{return JSON.parse(localStorage.getItem('crisa_users')||'{}');}catch(e){return {};}
+}
+function saveUsers(u){localStorage.setItem('crisa_users',JSON.stringify(u));}
+function getSession(){
+  try{return JSON.parse(localStorage.getItem('crisa_session')||'null');}catch(e){return null;}
+}
+function setSession(s){localStorage.setItem('crisa_session',JSON.stringify(s));}
+function clearSession(){localStorage.removeItem('crisa_session');}
+
+function showMsg(screen,type,text){
+  const el=document.getElementById('authMsg'+screen);
+  if(!el) return;
+  el.textContent=text;
+  el.className='auth-msg show '+type;
+}
+function clearMsg(screen){
+  const el=document.getElementById('authMsg'+screen);
+  if(el) el.className='auth-msg';
+}
+
+function updateAuthUI(){
+  const session=getSession();
+  const ctaSlot=document.getElementById('navAuthSlot');
+  if(!ctaSlot) return;
+  if(session){
+    ctaSlot.innerHTML=`<a href="#" class="nav-cta" onclick="openAccount();return false;" style="background:linear-gradient(135deg,#16a34a,#06b6d4)">
+      <span class="emoji">👤</span> Личный кабинет</a>`;
+  }else{
+    ctaSlot.innerHTML=`<a href="#" class="nav-cta" onclick="openAuth('login');return false;">➜] <span data-i="nav_auth">${i18n[currentLang].nav_auth}</span></a>`;
+  }
+}
+
+function logoutUser(){
+  clearSession();
+  updateAuthUI();
+}
+
+function openAuth(screen){
+  document.getElementById('authOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+  showAuthScreen(screen||'login');
+  clearMsg('Login');clearMsg('Register');
+  refreshCaptcha('Login');
+  refreshCaptcha('Register');
+}
+function closeAuth(){
+  document.getElementById('authOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function showAuthScreen(screen){
+  document.getElementById('authLogin').classList.toggle('active', screen==='login');
+  document.getElementById('authRegister').classList.toggle('active', screen==='register');
+}
+
+function doAuth(type){
+  const t=i18n[currentLang];
+  if(type==='register'){
+    const login=document.querySelector('#authRegister input[data-i-ph="auth_login_create"]').value.trim();
+    const pass=document.querySelector('#authRegister input[data-i-ph="auth_pass_create"]').value;
+    const pass2=document.querySelector('#authRegister input[data-i-ph="auth_pass_repeat"]').value;
+    const email=document.querySelector('#authRegister input[data-i-ph="auth_email"]').value.trim();
+    const agree=document.querySelector('#authRegister .auth-check input').checked;
+
+    if(!login||!pass||!pass2||!email){ showMsg('Register','error',t.auth_fill_all); return; }
+    if(pass!==pass2){ showMsg('Register','error',t.auth_pass_mismatch); return; }
+    if(!agree){ showMsg('Register','error',t.auth_fill_all); return; }
+    if(!verifyCaptcha('Register')){ showMsg('Register','error',t.captcha_wrong); return; }
+
+    const users=getUsers();
+    const key=login.toLowerCase();
+    const emailTaken=Object.values(users).some(u=>u.email.toLowerCase()===email.toLowerCase());
+    if(users[key]||emailTaken){ showMsg('Register','error',t.auth_user_exists); return; }
+
+    const nextUid=Object.keys(users).length+1;
+    users[key]={login,email,passHash:hashPass(pass),uid:String(nextUid),group:'Пользователь',regDate:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),lastLogin:'—'};
+    saveUsers(users);
+    showMsg('Register','success',t.auth_register_success);
+    setTimeout(()=>{ showAuthScreen('login'); clearMsg('Register'); refreshCaptcha('Login'); },1200);
+  }else{
+    const idVal=document.querySelector('#authLogin input[data-i-ph="auth_login_field"]').value.trim();
+    const pass=document.querySelector('#authLogin input[data-i-ph="auth_pass_field"]').value;
+
+    if(!idVal||!pass){ showMsg('Login','error',t.auth_fill_all); return; }
+    if(!verifyCaptcha('Login')){ showMsg('Login','error',t.captcha_wrong); return; }
+
+    const users=getUsers();
+    const key=idVal.toLowerCase();
+    let user=users[key];
+    if(!user){
+      user=Object.values(users).find(u=>u.email.toLowerCase()===key);
+    }
+    if(!user || user.passHash!==hashPass(pass)){ showMsg('Login','error',t.auth_login_fail); return; }
+
+    user.lastLogin=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(!user.uid) user.uid=String(Object.keys(users).indexOf(user.login.toLowerCase())+1);
+    if(!user.group) user.group='Пользователь';
+    if(!user.regDate) user.regDate=user.lastLogin;
+    users[user.login.toLowerCase()]=user;
+    saveUsers(users);
+
+    setSession({login:user.login,email:user.email,provider:'local'});
+    showMsg('Login','success',t.auth_login_success);
+    updateAuthUI();
+    setTimeout(()=>{ closeAuth(); },900);
+  }
+}
+
+/* ───────── GOOGLE SIGN-IN ─────────
+   To enable real Google OAuth: create an OAuth Client ID at
+   https://console.cloud.google.com/apis/credentials (Web application),
+   add this site's origin to "Authorized JavaScript origins",
+   then paste the client ID below instead of YOUR_GOOGLE_CLIENT_ID. */
+const GOOGLE_CLIENT_ID='YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+let googleReady=false;
+
+function loadGoogleSdk(cb){
+  if(window.google && window.google.accounts){ cb(); return; }
+  const s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client';
+  s.async=true;s.defer=true;
+  s.onload=cb;
+  document.head.appendChild(s);
+}
+
+function decodeJwt(token){
+  try{
+    const payload=token.split('.')[1];
+    return JSON.parse(decodeURIComponent(atob(payload.replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+  }catch(e){return null;}
+}
+
+function handleGoogleCredential(response){
+  const data=decodeJwt(response.credential);
+  if(!data) return;
+  setSession({login:data.name||data.email,email:data.email,provider:'google',picture:data.picture});
+  updateAuthUI();
+  closeAuth();
+}
+
+function googleAuth(){
+  if(GOOGLE_CLIENT_ID.startsWith('YOUR_GOOGLE_CLIENT_ID')){
+    alert('Google Sign-In: добавьте свой Google OAuth Client ID в переменную GOOGLE_CLIENT_ID в коде сайта (см. console.cloud.google.com → APIs & Services → Credentials), чтобы включить настоящий вход через Google.');
+    return;
+  }
+  loadGoogleSdk(()=>{
+    google.accounts.id.initialize({
+      client_id:GOOGLE_CLIENT_ID,
+      callback:handleGoogleCredential
+    });
+    google.accounts.id.prompt();
+  });
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') closeAuth();
+});
+
+document.addEventListener('DOMContentLoaded',updateAuthUI);
+</script>
+
+<script>
+// ── SCROLL REVEAL ──
+(function(){
+  const items=document.querySelectorAll('.reveal, .reveal-stagger');
+  if(!items.length) return;
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        obs.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.15, rootMargin:'0px 0px -60px 0px'});
+  items.forEach(el=>obs.observe(el));
+})();
+
+// ── PARTICLES ──
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const s=Math.random()*4+2;
+    p.style.cssText=`
+      width:${s}px;height:${s}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      opacity:${Math.random()*.6+.2};
+      animation-duration:${Math.random()*4+3}s;
+      animation-delay:${Math.random()*4}s;
+      background:${Math.random()>.5?'rgba(6,182,212,.7)':'rgba(59,130,246,.6)'};
+    `;
+    c.appendChild(p);
+  }
+})();
+
+// ── LANG SWITCHER ──
+let currentLang='ru';
+
+const i18n={
+  ru:{
+    nav_about:'О нас',nav_features:'Функции',nav_install:'Купить',nav_support:'Поддержка',nav_auth:'Авторизация',
+    hero_eyebrow:'🟢 Undetected · Обновлено сегодня',hero_title:'О нас',
+    hero_desc:'Мы предоставляем вам лучший клиент для комфортной игры, который даст вам наилучшие впечатления от игры.',
+    hero_buy:'🛒 Купить',hero_more:'Подробнее →',
+    feat_eye:'Преимущества',feat_title:'Наши преимущества',
+    feat_desc:'Мы кратко изложили вам то, что вы гарантированно получите после покупки нашего клиента.',
+    f1t:'Красивый внешний вид',f1:'В нашем клиенте присутствует большое количество визуальных функций, которые сделают вашу игру более красочной. А так же вы можете настроить оформление клиента под себя, сделав его по настоящему красивым.',
+    f2t:'Настраиваемость',f2:'В нашем клиенте вы можете настроить практически любую функцию под себя, а так же использовать конфигурации других пользователей. Благодаря этому вы сможете использовать наш клиент на максимуме его возможностей.',
+    f3t:'Оптимизация',f3:'Мы постоянно улучшаем оптимизацию нашего клиента и самой игры. Благодаря этому вы сможете запустить наш клиент даже на слабых компьютерах.',
+    f4t:'Частые обновления',f4:'Мы регулярно обновляем функционал в нашем клиенте, добавляя новые функции, а так же совершенствуя уже существующие. Благодаря этому наш клиент имеет преимущества под все существующие сервера.',
+    f5t:'Лучшая поддержка',f5:'У нас самая лучшая поддержка, которая разбирается в своём деле и сможет помочь вам по любому вопросу связанному с нашим клиетом.',
+    f6t:'Безопасность',f6:'Наш клиент полностью безопасен и не содержит вирусов. Мы гарантируем вашу защиту и сохранность аккаунта при использовании нашего продукта.',
+    f7:'',f8:'',
+    inst_eye:'Установка',inst_title:'Запустить за 3 шага',
+    inst_desc:'Простая установка без лишних программ. Подходит для любой версии Windows.',
+    s1t:'Скачай Loader',s1d:'Скачай наш официальный Loader, нажав кнопку «Скачать».',
+    s2t:'Войди в свой аккаунт',s2d:'Скопируй .jar в папку модов Minecraft:',
+    s3t:'Выбери версию и запускай игру',s3d:'В игре нажми RSHIFT чтобы открыть меню чита. Выбери нужные модули и играй.',
+    footer_copy:'nursultan.fun · 2024 · Только для частного использования',
+    buy_back:'← Назад',buy_title:'Купить',
+    buy_c1_img:'1.16.5<br>Клиент',buy_c1_name:'Клиент 1.16.5',buy_c1_price:'Цена от: <strong>359 ₽</strong>',
+    buy_c2_img:'Сброс HWID',buy_c2_name:'Сброс HWID',buy_c2_price:'Цена: <strong>359 ₽</strong>',
+    buy_c3_img:'БАЗОВЫЙ<br>НАБОР',buy_c3_name:'Базовый набор',buy_c3_price:'Цена: <strong>759 ₽</strong>',
+    buy_c4_img:'ЭЛИТНЫЙ<br>НАБОР',buy_c4_name:'Элитный набор',buy_c4_price:'Цена: <strong>1239 ₽</strong>',
+    buy_pay:'🛒 Оплатить',
+    support_title:'Поддержка',support_text:'Если вы нашли ошибку, свяжитесь с нами, написав на почту:',
+    order_title:'Заказ',order_text:'Чтобы сделать предзаказ или заказ, напишите в личные сообщения в Discord:',
+    discord_purchase_text:'Покупка производится через Discord:',
+    buy_nav_label:'Навигация',buy_nav_home:'Главная',
+    buy_contact_email:'Почта для связи: <a href="mailto:abundant999uu@gmail.com" style="color:var(--text);text-decoration:none">abundant999uu@gmail.com</a>',
+    buy_contact_hours:'(ПН-ПТ 10:00–18:00 МСК)',
+    buy_contact_discord:'Discord: <a href="https://discord.com/users/0khp" target="_blank" style="color:#5865F2;font-weight:700;text-decoration:none">0khp</a>',
+    buy_privacy:'Политика конфиденциальности',buy_terms:'Пользовательское соглашение (Оферта)',buy_rules:'Правила пользования',
+    buy_copyright:'Copyright © CRISA 2026',
+    auth_login_title:'Авторизация',auth_register_title:'Регистрация',
+    auth_login_field:'Введите логин или e-mail',auth_pass_field:'Введите пароль',
+    auth_remember:'Запомнить меня',auth_forgot:'Забыли пароль?',
+    auth_not_robot:'Я не робот',auth_protected:'Защищено ALTCHA',
+    auth_login_btn:'Войти',auth_register_btn:'Зарегистрироваться',
+    auth_or:'или',auth_google:'Войти через Google',
+    auth_no_account:'Ещё нет аккаунта?',auth_register_link:'Регистрация',
+    auth_have_account:'Уже есть аккаунт?',auth_login_link:'Авторизация',
+    auth_login_create:'Придумайте логин',auth_pass_create:'Придумайте пароль',
+    auth_pass_repeat:'Повторите пароль',auth_email:'Введите E-mail',
+    auth_agree:'Я полностью ознакомлен и принимаю пользовательское соглашение, а также даю свое согласие на обработку персональных данных и политику конфиденциальности.',
+    ui_distance:'Дистанция',ui_sky:'Небо',ui_keep:'Не менять',ui_type1:'Тип 1',ui_type2:'Тип 2',ui_type3:'Тип 3',ui_type4:'Тип 4',
+    ui_morning:'Утро',ui_day:'День',ui_evening:'Вечер',ui_night:'Ночь',
+    ui_selected:'Выбрано:',ui_of5:'из 5',ui_any:'Любое',ui_only:'Только',ui_none:'Нет',ui_health:'Здоровье',ui_armor:'Броня',
+    footer_telegram:'Telegram: <a href="https://t.me/crisaclient" target="_blank" style="color:#29b6f6;font-weight:700;text-decoration:none">@crisaclient</a>',
+    footer_users:'Пользователей',footer_launches:'Запусков клиента',footer_updates:'Обновлений вышло',footer_days:'Дней с открытия',
+    captcha_refresh:'Обновить',captcha_placeholder:'Введите код с картинки',captcha_wrong:'Неверный код, попробуйте снова.',
+    auth_fill_all:'Пожалуйста, заполните все поля.',auth_pass_mismatch:'Пароли не совпадают.',
+    auth_user_exists:'Пользователь с таким логином или e-mail уже существует.',
+    auth_login_fail:'Неверный логин/e-mail или пароль.',
+    auth_register_success:'Регистрация прошла успешно! Теперь вы можете войти.',
+    auth_login_success:'Вы успешно вошли в аккаунт.',
+    auth_logout:'Выйти',auth_welcome:'Привет,',
+  },
+  en:{
+    nav_about:'About',nav_features:'Features',nav_install:'Buy',nav_support:'Support',nav_auth:'Sign in',
+    hero_eyebrow:'🟢 Undetected · Updated today',hero_title:'About us',
+    hero_desc:'We provide you with the best client for a comfortable gaming experience that will give you the best impressions of the game.',
+    hero_buy:'🛒 Buy',hero_more:'Learn more →',
+    feat_eye:'Advantages',feat_title:'Our advantages',
+    feat_desc:'Here is a brief overview of what you are guaranteed to receive after purchasing our client.',
+    f1t:'Beautiful visuals',f1:'Our client features a large number of visual functions that will make your game more vibrant. You can also customize the appearance of the client to suit your style, making it truly stunning.',
+    f2t:'Customizability',f2:'In our client you can configure almost any function to your liking, and also use configurations from other users. This allows you to get the most out of our client.',
+    f3t:'Optimization',f3:'We constantly improve the optimization of our client and the game itself. Thanks to this, you can run our client even on low-end computers.',
+    f4t:'Frequent updates',f4:'We regularly update the functionality of our client, adding new features and improving existing ones. This keeps our client competitive across all existing servers.',
+    f5t:'Best support',f5:'We have the best support team that knows their craft and can help you with any question related to our client.',
+    f6t:'Security',f6:'Our client is completely safe and contains no viruses. We guarantee your protection and account safety when using our product.',
+    f7:'',f8:'',
+    inst_eye:'Installation',inst_title:'Up and running in 3 steps',
+    inst_desc:'Simple installation without extra software. Works on any Windows version.',
+    s1t:'Download the Loader',s1d:'Download our official Loader by clicking the "Download" button.',
+    s2t:'Log in to your account',s2d:'Sign in to your account inside the Loader.',
+    s3t:'Choose a version and launch the game',s3d:'Select the client version you need and click "Play".',
+    footer_copy:'nursultan.fun · 2024 · For private use only',
+    buy_back:'← Back',buy_title:'Buy',
+    buy_c1_img:'1.16.5<br>Client',buy_c1_name:'Client 1.16.5',buy_c1_price:'Price from: <strong>359 ₽</strong>',
+    buy_c2_img:'HWID Reset',buy_c2_name:'HWID Reset',buy_c2_price:'Price: <strong>359 ₽</strong>',
+    buy_c3_img:'BASIC<br>BUNDLE',buy_c3_name:'Basic bundle',buy_c3_price:'Price: <strong>759 ₽</strong>',
+    buy_c4_img:'ELITE<br>BUNDLE',buy_c4_name:'Elite bundle',buy_c4_price:'Price: <strong>1239 ₽</strong>',
+    buy_pay:'🛒 Pay',
+    support_title:'Support',support_text:'If you found a bug, contact us by writing to this email:',
+    order_title:'Order',order_text:'To make a pre-order or order, message us on Discord:',
+    discord_purchase_text:'Purchases are made via Discord:',
+    buy_nav_label:'Navigation',buy_nav_home:'Home',
+    buy_contact_email:'Contact email: <a href="mailto:abundant999uu@gmail.com" style="color:var(--text);text-decoration:none">abundant999uu@gmail.com</a>',
+    buy_contact_hours:'(Mon–Fri 10:00–18:00 MSK)',
+    buy_contact_discord:'Discord: <a href="https://discord.com/users/0khp" target="_blank" style="color:#5865F2;font-weight:700;text-decoration:none">0khp</a>',
+    buy_privacy:'Privacy Policy',buy_terms:'Terms of Use (Offer)',buy_rules:'Usage Rules',
+    buy_copyright:'Copyright © CRISA 2026',
+    auth_login_title:'Sign in',auth_register_title:'Sign up',
+    auth_login_field:'Enter login or e-mail',auth_pass_field:'Enter password',
+    auth_remember:'Remember me',auth_forgot:'Forgot password?',
+    auth_not_robot:"I'm not a robot",auth_protected:'Protected by ALTCHA',
+    auth_login_btn:'Sign in',auth_register_btn:'Sign up',
+    auth_or:'or',auth_google:'Sign in with Google',
+    auth_no_account:"Don't have an account?",auth_register_link:'Sign up',
+    auth_have_account:'Already have an account?',auth_login_link:'Sign in',
+    auth_login_create:'Create a login',auth_pass_create:'Create a password',
+    auth_pass_repeat:'Repeat password',auth_email:'Enter your E-mail',
+    auth_agree:"I have fully reviewed and accept the user agreement, and also give my consent to the processing of personal data and the privacy policy.",
+    ui_distance:'Distance',ui_sky:'Sky',ui_keep:'Keep default',ui_type1:'Type 1',ui_type2:'Type 2',ui_type3:'Type 3',ui_type4:'Type 4',
+    ui_morning:'Morning',ui_day:'Day',ui_evening:'Evening',ui_night:'Night',
+    ui_selected:'Selected:',ui_of5:'of 5',ui_any:'Any',ui_only:'Only',ui_none:'None',ui_health:'Health',ui_armor:'Armor',
+    footer_telegram:'Telegram: <a href="https://t.me/crisaclient" target="_blank" style="color:#29b6f6;font-weight:700;text-decoration:none">@crisaclient</a>',
+    footer_users:'Users',footer_launches:'Client launches',footer_updates:'Updates released',footer_days:'Days since launch',
+    captcha_refresh:'Refresh',captcha_placeholder:'Enter the code shown above',captcha_wrong:'Incorrect code, please try again.',
+    auth_fill_all:'Please fill in all fields.',auth_pass_mismatch:'Passwords do not match.',
+    auth_user_exists:'A user with this login or e-mail already exists.',
+    auth_login_fail:'Incorrect login/e-mail or password.',
+    auth_register_success:'Registration successful! You can now sign in.',
+    auth_login_success:'You have successfully signed in.',
+    auth_logout:'Log out',auth_welcome:'Hi,',
+  }
+};
+
+function applyLang(lang){
+  const t=i18n[lang];
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.getAttribute('data-i');
+    if(t[k]!==undefined) el.innerHTML=t[k];
+  });
+  document.querySelectorAll('[data-i-ph]').forEach(el=>{
+    const k=el.getAttribute('data-i-ph');
+    if(t[k]!==undefined) el.setAttribute('placeholder', t[k]);
+  });
+  // update switcher display
+  document.getElementById('currentFlag').className=lang==='ru'?'fi fi-ru':'fi fi-us';
+  document.getElementById('currentLang').textContent=lang==='ru'?'Русский':'English';
+  // mark active
+  document.querySelectorAll('.lang-option').forEach(o=>{
+    o.classList.toggle('active', o.getAttribute('onclick').includes("'"+lang+"'"));
+  });
+  document.documentElement.lang=lang;
+}
+
+function toggleLang(){
+  const btn=document.getElementById('langBtn');
+  const dd=document.getElementById('langDropdown');
+  btn.classList.toggle('open');
+  dd.classList.toggle('show');
+}
+
+function setLang(lang){
+  currentLang=lang;
+  applyLang(lang);
+  // close dropdown
+  document.getElementById('langBtn').classList.remove('open');
+  document.getElementById('langDropdown').classList.remove('show');
+}
+
+// close dropdown when clicking outside
+document.addEventListener('click',function(e){
+  if(!document.getElementById('langSwitcher').contains(e.target)){
+    document.getElementById('langBtn').classList.remove('open');
+    document.getElementById('langDropdown').classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>
